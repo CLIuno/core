@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.3.0
+
+### Minor Changes
+
+- 131e0f1: Add `cliuno install <tool…>` to install missing prerequisites (docker, python, php, rust, …) unattended with apt on Debian/Ubuntu and winget on Windows. It shows the commands and asks first; `--yes` and `--dry-run` are available.
+- 38a0a78: Scaffold without prompts: `cliuno -f vue -b laravel -d sqlite`. Adds `--frontend`, `--backend`, `--database`, `--package-manager`, `--no-frontend`, `--no-backend` and `--no-ci`. Unknown options now fail instead of silently opening the menu.
+- 12f8e8d: Add `cliuno web`, a local web page for scaffolding a project and checking installed tools. It listens on 127.0.0.1 only.
+
+### Patch Changes
+
+- 1f07018: Stop when a template cannot be cloned. Previously the scaffolder carried on and deleted `.git` and `.github` from the current directory. Spring Boot hit this every time, because its folder name contained a space; it now scaffolds into `Spring-Boot_project`.
+- 421fb09: Generate `$app/state` instead of `$app/stores` in SvelteKit detail pages, so `make:resource` works on SvelteKit 3 (and still on 2.12+).
+
 ## 2.2.0
 
 ### Minor Changes
