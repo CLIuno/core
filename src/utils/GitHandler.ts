@@ -82,7 +82,7 @@ export function mkdirAndClone(
     const { status } = spawnSync("git", ["clone", source, target], { stdio: "inherit" });
     if (status !== 0) throw new Error(`Could not clone ${source}`);
 
-    shell.cd(target);
+    process.chdir(target); // unlike shell.cd, throws when it fails
     console.log(chalk.green("🚀 Installing dependencies"));
 }
 
