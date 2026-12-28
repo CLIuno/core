@@ -46,3 +46,11 @@ test("rejects what it cannot honour", () => {
     ];
     for (const [flags, message] of cases) assert.throws(() => planScaffold(flags), message);
 });
+
+test("--no-* options refuse a value", () => {
+    assert.throws(
+        () => planScaffold({ backend: "express", "no-ci": "--version" }),
+        /--no-ci does not take/,
+    );
+    assert.equal(planScaffold({ backend: "express", "no-ci": false }, () => true).keepCi, true);
+});

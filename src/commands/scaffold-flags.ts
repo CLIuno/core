@@ -86,6 +86,10 @@ export function planScaffold(flags: Flags, hasPnpm = () => !!shell.which("pnpm")
         const shown = unknown.map((name) => (name.length === 1 ? `-${name}` : `--${name}`));
         throw new Error(`Unknown option: ${shown.join(", ")}`);
     }
+    for (const [name, value] of Object.entries(flags)) {
+        if (name.startsWith("no-") && typeof value !== "boolean")
+            throw new Error(`--${name} does not take a value`);
+    }
     if (flags["no-database"]) {
         throw new Error(
             "--no-database is not supported: every backend template needs its SQLite database",
