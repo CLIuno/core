@@ -50,6 +50,9 @@ $ cliuno
 $ cliuno -f vue -b laravel -d sqlite
 $ cliuno --backend express --package-manager pnpm --no-ci
 
+# the scaffolder as a local web page (only reachable from this computer)
+$ cliuno web
+
 # health check for every supported stack
 $ cliuno --doctor
 ```

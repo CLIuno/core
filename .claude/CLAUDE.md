@@ -26,6 +26,8 @@ pnpm release         # build + changeset publish
   `skills.ts` — the new commands.
 - `src/commands/scaffold-flags.ts` — the same scaffolding without prompts (`-f vue -b laravel`);
   its id maps must cover every template in `src/utils/links.ts`.
+- `src/commands/web.ts` + `src/web/` — `cliuno web`: a localhost-only page that re-runs this CLI
+  with scaffold flags. Keep the Host and token checks; it can execute installs.
 - `src/generators/` — `names.ts` (casing + plural), `fields.ts` (`a:string,b:int?` DSL),
   `detect.ts` (manifest probes → `StackId`), `types.ts` (`Generator`/`Command`/`Patch`),
   `engine.ts` (native-vs-stub decision, write/patch with `--force`/`--dry-run`,
