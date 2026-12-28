@@ -32,6 +32,25 @@ test("legacy flags still route", () => {
     assert.equal(parseArgv([]).command, "scaffold");
 });
 
+test("scaffold flags take values in short, long and = form", () => {
+    const short = parseArgv(["-f", "vue", "-b", "laravel", "-d", "sqlite", "-p", "pnpm"]);
+    assert.equal(short.command, "scaffold");
+    assert.deepEqual(short.flags, {
+        frontend: "vue",
+        backend: "laravel",
+        database: "sqlite",
+        "package-manager": "pnpm",
+    });
+    assert.deepEqual(parseArgv(["--frontend=vue", "--no-backend"]).flags, {
+        frontend: "vue",
+        "no-backend": true,
+    });
+});
+
+test("scaffold short flags do not swallow names in sub-commands", () => {
+    assert.equal(parseArgv(["make:resource", "-f", "Post"]).name, "Post");
+});
+
 test("--flag=value form", () => {
     const parsed = parseArgv(["make:model", "Tag", "--fields=name:string"]);
     assert.equal(parsed.flags.fields, "name:string");
