@@ -1,9 +1,10 @@
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import shell from "shelljs";
 import chalk from "chalk";
 import * as messages from "./messages";
 import { links } from "./links";
-
-const PATH = process.cwd();
 
 const installCommand: { [key: string]: string } = {
     npm: "npm i",
@@ -39,10 +40,29 @@ function runCommands(commands: string[]) {
     commands.forEach((command) => shell.exec(command));
 }
 
-export function mkdirAndClone(frameworkName: string) {
+/** Folder a template is cloned into; spaces ("Spring Boot") would split the shell command. */
+export function projectDir(frameworkName: string): string {
+    return `${frameworkName.replace(/\s+/g, "-")}_project`;
+}
+
+/**
+ * Clones a template and moves into it. Throws when that fails, so callers never go on to
+ * install into, or run cleaner() on, the directory the user started from.
+ */
+export function mkdirAndClone(
+    frameworkName: string,
+    source = links.get(frameworkName),
+    cwd = process.cwd(),
+) {
+    if (!source) throw new Error(`No template is registered for "${frameworkName}"`);
+    const target = path.join(cwd, projectDir(frameworkName));
+    if (existsSync(target)) throw new Error(`${target} already exists`);
+
     console.log(chalk.green(`cloning ${frameworkName} from The Repo 🚀`));
-    shell.exec(`git clone ${links.get(frameworkName)} ${frameworkName}_project`);
-    shell.cd(`${PATH}/${frameworkName}_project`);
+    const { status } = spawnSync("git", ["clone", source, target], { stdio: "inherit" });
+    if (status !== 0) throw new Error(`Could not clone ${source}`);
+
+    shell.cd(target);
     console.log(chalk.green("🚀 Installing dependencies"));
 }
 
