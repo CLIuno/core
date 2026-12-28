@@ -4,6 +4,7 @@
 import { parseArgv } from "./cli/argv";
 import { runDoctor } from "./utils/doctor";
 import { banner, runScaffold } from "./commands/scaffold";
+import { runScaffoldFlags, SCAFFOLD_USAGE } from "./commands/scaffold-flags";
 import { runMake, MAKE_USAGE } from "./commands/make";
 import { runSkills, SKILLS_USAGE } from "./commands/skills";
 import { runInstall, INSTALL_USAGE } from "./commands/install";
@@ -24,7 +25,7 @@ Options:
   --help, -h       Show this help message
   --version, -v    Show the current version
   --doctor         Run system diagnostics
-${MAKE_USAGE}${SKILLS_USAGE}${INSTALL_USAGE}`;
+${SCAFFOLD_USAGE}${MAKE_USAGE}${SKILLS_USAGE}${INSTALL_USAGE}`;
 
 const parsed = parseArgv(process.argv.slice(2));
 
@@ -52,5 +53,9 @@ switch (parsed.command) {
         break;
     default:
         banner(version);
-        process.exit(await runScaffold());
+        process.exit(
+            Object.keys(parsed.flags).length > 0
+                ? runScaffoldFlags(parsed.flags)
+                : await runScaffold(),
+        );
 }

@@ -10,6 +10,18 @@ export interface ParsedArgv {
 /** Flags that take a value; every other flag is boolean so it can never swallow the resource name. */
 const VALUE_FLAGS = new Set(["fields"]);
 
+/** Short and long scaffolding flags that take a value → canonical name. */
+const SCAFFOLD_VALUE_FLAGS: Record<string, string> = {
+    f: "frontend",
+    frontend: "frontend",
+    b: "backend",
+    backend: "backend",
+    d: "database",
+    database: "database",
+    p: "package-manager",
+    "package-manager": "package-manager",
+};
+
 function flagName(raw: string): string {
     return raw.replace(/^--?/, "");
 }
@@ -17,6 +29,11 @@ function flagName(raw: string): string {
 export function parseArgv(argv: string[]): ParsedArgv {
     const flags: Record<string, string | boolean> = {};
     const positional: string[] = [];
+    // `-f`, `-b`… only mean something to the scaffolder; sub-commands keep them boolean.
+    const scaffolding = !argv.some((arg) => /^(make(:.*)?|skills|install)$/.test(arg));
+    const canonical = (name: string) => (scaffolding && SCAFFOLD_VALUE_FLAGS[name]) || name;
+    const takesValue = (name: string) =>
+        VALUE_FLAGS.has(name) || (scaffolding && name in SCAFFOLD_VALUE_FLAGS);
 
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i] as string;
@@ -26,15 +43,15 @@ export function parseArgv(argv: string[]): ParsedArgv {
         }
         const eq = arg.indexOf("=");
         if (eq !== -1) {
-            flags[flagName(arg.slice(0, eq))] = arg.slice(eq + 1);
+            flags[canonical(flagName(arg.slice(0, eq)))] = arg.slice(eq + 1);
             continue;
         }
         const name = flagName(arg);
         const next = argv[i + 1];
-        if (!VALUE_FLAGS.has(name) || next === undefined || next.startsWith("-")) {
-            flags[name] = true;
+        if (!takesValue(name) || next === undefined || next.startsWith("-")) {
+            flags[canonical(name)] = true;
         } else {
-            flags[name] = next;
+            flags[canonical(name)] = next;
             i++;
         }
     }
