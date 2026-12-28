@@ -7,6 +7,7 @@ import { banner, runScaffold } from "./commands/scaffold";
 import { runScaffoldFlags, SCAFFOLD_USAGE } from "./commands/scaffold-flags";
 import { runMake, MAKE_USAGE } from "./commands/make";
 import { runSkills, SKILLS_USAGE } from "./commands/skills";
+import { runWeb, WEB_USAGE } from "./commands/web";
 import { version } from "../package.json";
 
 const HELP = `
@@ -18,11 +19,13 @@ Commands:
   make:<kind> <Name>          generate a resource, controller, model, … in the current project
   skills status|install       check / install the CLIuno Claude skills (.claude/skills/)
 
+  web [--port 4321]           the scaffolder as a local web page
+
 Options:
   --help, -h       Show this help message
   --version, -v    Show the current version
   --doctor         Run system diagnostics
-${SCAFFOLD_USAGE}${MAKE_USAGE}${SKILLS_USAGE}`;
+${SCAFFOLD_USAGE}${MAKE_USAGE}${SKILLS_USAGE}${WEB_USAGE}`;
 
 const parsed = parseArgv(process.argv.slice(2));
 
@@ -44,6 +47,9 @@ switch (parsed.command) {
         break;
     case "skills":
         process.exit(await runSkills(parsed));
+        break;
+    case "web":
+        process.exit(await runWeb(parsed, version));
         break;
     default:
         banner(version);
