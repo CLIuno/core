@@ -1,5 +1,5 @@
 export interface ParsedArgv {
-    command: "scaffold" | "make" | "skills" | "web" | "doctor" | "help" | "version";
+    command: "scaffold" | "make" | "skills" | "install" | "web" | "doctor" | "help" | "version";
     kind?: string;
     name?: string;
     sub?: string;
@@ -30,7 +30,7 @@ export function parseArgv(argv: string[]): ParsedArgv {
     const flags: Record<string, string | boolean> = {};
     const positional: string[] = [];
     // `-f`, `-b`… only mean something to the scaffolder; sub-commands keep them boolean.
-    const scaffolding = !argv.some((arg) => /^(make(:.*)?|skills|web)$/.test(arg));
+    const scaffolding = !argv.some((arg) => /^(make(:.*)?|skills|install|web)$/.test(arg));
     const canonical = (name: string) => (scaffolding && SCAFFOLD_VALUE_FLAGS[name]) || name;
     const takesValue = (name: string) =>
         VALUE_FLAGS.has(name) || (scaffolding && name in SCAFFOLD_VALUE_FLAGS);
@@ -75,6 +75,9 @@ export function parseArgv(argv: string[]): ParsedArgv {
         return { command: "skills", sub: positional[1], flags, positional: positional.slice(2) };
     }
     if (first === "web") return { command: "web", flags, positional: positional.slice(1) };
+    if (first === "install") {
+        return { command: "install", flags, positional: positional.slice(1) };
+    }
     return { command: "scaffold", flags, positional };
 }
 
