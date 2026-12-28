@@ -1,5 +1,5 @@
 export interface ParsedArgv {
-    command: "scaffold" | "make" | "skills" | "doctor" | "help" | "version";
+    command: "scaffold" | "make" | "skills" | "install" | "doctor" | "help" | "version";
     kind?: string;
     name?: string;
     sub?: string;
@@ -56,6 +56,9 @@ export function parseArgv(argv: string[]): ParsedArgv {
     }
     if (first === "skills") {
         return { command: "skills", sub: positional[1], flags, positional: positional.slice(2) };
+    }
+    if (first === "install") {
+        return { command: "install", flags, positional: positional.slice(1) };
     }
     return { command: "scaffold", flags, positional };
 }

@@ -25,6 +25,13 @@ test("skills sub-command and global flag", () => {
     assert.equal(parsed.flags.force, true);
 });
 
+test("install takes a list of tools", () => {
+    const parsed = parseArgv(["install", "docker", "-y", "php"]);
+    assert.equal(parsed.command, "install");
+    assert.deepEqual(parsed.positional, ["docker", "php"]);
+    assert.equal(parsed.flags.y, true);
+});
+
 test("legacy flags still route", () => {
     assert.equal(parseArgv(["--doctor"]).command, "doctor");
     assert.equal(parseArgv(["-v"]).command, "version");

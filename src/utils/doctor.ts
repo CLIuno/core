@@ -124,7 +124,7 @@ function printFrameworkReadiness(toolStatus: Map<string, string | null>) {
     } else {
         console.log(
             chalk.yellow(
-                "Some frameworks have missing prerequisites. Install them to get started.\n",
+                'Some frameworks have missing prerequisites. Run "cliuno install" to get started.\n',
             ),
         );
     }
