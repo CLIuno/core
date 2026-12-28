@@ -24,6 +24,7 @@ pnpm release         # build + changeset publish
 - `src/cli/argv.ts` — tiny argv parser (`make:<kind> <Name> --fields … --dry-run --force`).
 - `src/commands/scaffold.ts` — the interactive menus (unchanged behaviour); `make.ts`,
   `skills.ts` — the new commands.
+- `src/commands/install.ts` — `cliuno install <tool…>` via apt / winget; one entry per tool in `TOOLS`.
 - `src/generators/` — `names.ts` (casing + plural), `fields.ts` (`a:string,b:int?` DSL),
   `detect.ts` (manifest probes → `StackId`), `types.ts` (`Generator`/`Command`/`Patch`),
   `engine.ts` (native-vs-stub decision, write/patch with `--force`/`--dry-run`,

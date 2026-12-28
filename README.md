@@ -22,6 +22,13 @@ if you are going to work with Dotnet Core, you should have dotnet installed.
 if you are going to work with Flutter, you should have flutter installed.
 All of these are optional, but you should have them if you want to work with the frameworks.
 
+On Debian, Ubuntu and Windows the CLI can install most of them for you. It prints the commands and asks first (`--yes` skips the question, `--dry-run` only prints):
+
+```bash
+cliuno install                    # what is missing
+cliuno install docker php rust
+```
+
 ## Installation
 
 ```bash
