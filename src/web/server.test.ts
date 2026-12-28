@@ -29,13 +29,14 @@ function request(method: string, path: string, headers: http.OutgoingHttpHeaders
 const auth = { "X-CLIuno-Token": "secret" };
 
 test("serves the form", async () => {
-    const { status, text } = await request("GET", "/");
+    const { status, text } = await request("GET", "/?token=secret");
     assert.equal(status, 200);
     assert.match(text, /<option>laravel<\/option>/);
 });
 
 test("refuses other hosts and requests without the token", async () => {
-    assert.equal((await request("GET", "/", { Host: "evil.example" })).status, 403);
+    assert.equal((await request("GET", "/?token=secret", { Host: "evil.example" })).status, 403);
+    assert.equal((await request("GET", "/")).status, 403);
     assert.equal((await request("POST", "/scaffold", {}, "{}")).status, 403);
     assert.equal((await request("GET", "/scaffold")).status, 404);
 });
@@ -49,7 +50,14 @@ test("runs the CLI with the chosen flags", async () => {
 });
 
 test("rejects anything outside the allow-lists before spawning", async () => {
-    for (const body of ['{"backend":"express; rm -rf ~"}', '{"exec":"x"}', "[]", "not json"])
+    for (const body of [
+        '{"backend":"express; rm -rf ~"}',
+        '{"backend":"express","no-ci":"--version"}',
+        '{"exec":"x"}',
+        "[]",
+        "not json",
+    ])
         assert.equal((await request("POST", "/scaffold", auth, body)).status, 400, body);
     assert.throws(() => toArgv({}), /Nothing to scaffold/);
+    assert.deepEqual(toArgv({ backend: "express", "no-ci": false }), ["--backend", "express"]);
 });

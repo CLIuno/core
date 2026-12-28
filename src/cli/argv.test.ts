@@ -80,3 +80,9 @@ test("scaffold short flags do not swallow a tool name after install", () => {
     assert.equal(parsed.command, "install");
     assert.deepEqual(parsed.positional, ["docker"]);
 });
+
+test("--port takes a value only for web", () => {
+    assert.equal(parseArgv(["web", "--port", "4000"]).flags.port, "4000");
+    assert.equal(parseArgv(["make:resource", "--port", "Post"]).name, "Post");
+    assert.deepEqual(parseArgv(["install", "--port", "docker"]).positional, ["docker"]);
+});

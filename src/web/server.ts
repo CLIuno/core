@@ -1,5 +1,4 @@
 import { spawn } from "node:child_process";
-import { randomBytes } from "node:crypto";
 import http from "node:http";
 import { stripVTControlCharacters } from "node:util";
 import { planScaffold } from "../commands/scaffold-flags";
@@ -14,15 +13,16 @@ export interface WebOptions {
     version: string;
     /** Command that re-runs this CLI, e.g. [node, dist/app.js]. */
     cli: string[];
-    token?: string;
+    /** Per-launch secret; only the link printed in the terminal carries it. */
+    token: string;
 }
 
 /** Validated flags → argv. Values come from planScaffold's allow-lists, never free text. */
 export function toArgv(flags: Flags): string[] {
     planScaffold(flags);
-    return Object.entries(flags).flatMap(([name, value]) =>
-        value === true ? [`--${name}`] : [`--${name}`, String(value)],
-    );
+    return Object.entries(flags)
+        .filter(([, value]) => value !== false)
+        .flatMap(([name, value]) => (value === true ? [`--${name}`] : [`--${name}`, `${value}`]));
 }
 
 async function readFlags(req: http.IncomingMessage): Promise<Flags> {
@@ -39,10 +39,11 @@ async function readFlags(req: http.IncomingMessage): Promise<Flags> {
 
 /**
  * Local web interface. It can run installs, so it only answers requests addressed to
- * localhost (no DNS rebinding) that carry the per-launch token (no cross-site requests).
+ * localhost (no DNS rebinding) that carry the per-launch token (no cross-site requests, no other
+ * users of this machine).
  */
 export function createWebServer(options: WebOptions): http.Server {
-    const token = options.token ?? randomBytes(24).toString("hex");
+    const { token } = options;
     let busy = false;
 
     const reply = (res: http.ServerResponse, code: number, text: string) => {
@@ -58,9 +59,10 @@ export function createWebServer(options: WebOptions): http.Server {
             cwd: options.cwd,
             stdio: ["ignore", "pipe", "pipe"],
         });
-        const forward = (chunk: Buffer) => res.write(stripVTControlCharacters(chunk.toString()));
-        child.stdout.on("data", forward);
-        child.stderr.on("data", forward);
+        const forward = (text: string) => res.write(stripVTControlCharacters(text));
+        // setEncoding keeps characters that straddle two chunks intact.
+        child.stdout.setEncoding("utf8").on("data", forward);
+        child.stderr.setEncoding("utf8").on("data", forward);
         child.on("error", (error) => res.write(`${error.message}\n`));
         child.on("close", (code) => {
             busy = false;
@@ -72,10 +74,14 @@ export function createWebServer(options: WebOptions): http.Server {
         const host = (req.headers.host ?? "").replace(/:\d+$/, "");
         if (host !== "127.0.0.1" && host !== "localhost") return reply(res, 403, "Forbidden");
 
-        if (req.method === "GET" && req.url === "/") {
+        const url = new URL(req.url ?? "/", "http://localhost");
+        if (req.method === "GET" && url.pathname === "/") {
+            if (url.searchParams.get("token") !== token)
+                return reply(res, 403, "Open the link that cliuno web printed in the terminal.");
             res.writeHead(200, {
                 "Content-Type": "text/html; charset=utf-8",
                 "Cache-Control": "no-store",
+                "Referrer-Policy": "no-referrer",
                 "Content-Security-Policy": `default-src 'none'; connect-src 'self'; script-src 'nonce-${token}'; style-src 'nonce-${token}'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
             });
             return res.end(renderPage(token, options.cwd, options.version));

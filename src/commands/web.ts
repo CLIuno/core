@@ -1,5 +1,6 @@
+import { randomBytes } from "node:crypto";
 import chalk from "chalk";
-import { flagString, type ParsedArgv } from "../cli/argv";
+import type { ParsedArgv } from "../cli/argv";
 import { createWebServer } from "../web/server";
 
 export const WEB_USAGE = `
@@ -8,12 +9,15 @@ Usage: cliuno web [--port 4321]     pick a stack in the browser; projects land i
 
 /** Resolves only when the server cannot start or stops. */
 export function runWeb(parsed: ParsedArgv, version: string): Promise<number> {
-    const port = Number(flagString(parsed.flags, "port") ?? 4321);
-    if (!Number.isInteger(port) || port < 0 || port > 65535) {
+    const value = parsed.flags.port ?? "4321";
+    const port = Number(value);
+    if (typeof value !== "string" || !/^\d+$/.test(value) || port > 65535) {
         console.error(chalk.red("--port must be a number between 0 and 65535"));
         return Promise.resolve(1);
     }
+    const token = randomBytes(24).toString("hex");
     const server = createWebServer({
+        token,
         cwd: process.cwd(),
         version,
         cli: [process.execPath, ...process.execArgv, process.argv[1]!],
@@ -27,7 +31,9 @@ export function runWeb(parsed: ParsedArgv, version: string): Promise<number> {
         server.listen(port, "127.0.0.1", () => {
             const address = server.address();
             const actual = typeof address === "object" && address ? address.port : port;
-            console.log(chalk.green(`CLIuno is running at http://localhost:${actual}`));
+            console.log(
+                chalk.green(`CLIuno is running at http://localhost:${actual}/?token=${token}`),
+            );
             console.log(chalk.gray("Press Ctrl+C to stop."));
         });
     });

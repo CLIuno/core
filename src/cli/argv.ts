@@ -8,7 +8,7 @@ export interface ParsedArgv {
 }
 
 /** Flags that take a value; every other flag is boolean so it can never swallow the resource name. */
-const VALUE_FLAGS = new Set(["fields", "port"]);
+const VALUE_FLAGS = new Set(["fields"]);
 
 /** Short and long scaffolding flags that take a value → canonical name. */
 const SCAFFOLD_VALUE_FLAGS: Record<string, string> = {
@@ -33,7 +33,9 @@ export function parseArgv(argv: string[]): ParsedArgv {
     const scaffolding = !argv.some((arg) => /^(make(:.*)?|skills|install|web)$/.test(arg));
     const canonical = (name: string) => (scaffolding && SCAFFOLD_VALUE_FLAGS[name]) || name;
     const takesValue = (name: string) =>
-        VALUE_FLAGS.has(name) || (scaffolding && name in SCAFFOLD_VALUE_FLAGS);
+        VALUE_FLAGS.has(name) ||
+        (scaffolding && name in SCAFFOLD_VALUE_FLAGS) ||
+        (argv[0] === "web" && name === "port");
 
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i] as string;
