@@ -1,2 +1,7 @@
 allowBuilds:
   esbuild: true
+
+# Security floors for transitive packages whose parents still pin a vulnerable range.
+overrides:
+  # tsup 8 still asks for esbuild ^0.27
+  esbuild: ^0.28.1
