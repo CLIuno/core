@@ -33,10 +33,12 @@ for (const name of fs.readdirSync(skillsDir)) {
 }
 
 const pluginFile = path.join(root, ".claude-plugin", "plugin.json");
-const plugin = JSON.parse(fs.readFileSync(pluginFile, "utf8"));
-if (plugin.version !== version) {
-    const next = { name: plugin.name, version, ...plugin };
-    next.version = version;
-    fs.writeFileSync(pluginFile, `${JSON.stringify(next, null, 4)}\n`);
+const pluginText = fs.readFileSync(pluginFile, "utf8");
+const current = JSON.parse(pluginText).version;
+if (!current) throw new Error(`${pluginFile}: missing version`);
+if (current !== version) {
+    // Replace only the value: re-serialising would expand the arrays and fail `fmt:check`.
+    const next = pluginText.replace(/("version":\s*)"[^"]*"/, (_, key) => `${key}"${version}"`);
+    fs.writeFileSync(pluginFile, next);
     console.log(`stamped plugin.json → ${version}`);
 }
