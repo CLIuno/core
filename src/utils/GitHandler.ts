@@ -40,6 +40,26 @@ function runCommands(commands: string[]) {
     commands.forEach((command) => shell.exec(command));
 }
 
+/** Clones and installs one template without prompting. Returns the install commands that failed. */
+export function installTemplate(
+    frameworkName: string,
+    packageManager: string,
+    keepCi: boolean,
+): string[] {
+    const install = getInstallCmd(packageManager);
+    const commands: { [key: string]: string[] } = {
+        ...getBackendCommands(packageManager),
+        TallStack: ["composer install", install],
+        Flutter: ["flutter pub get"],
+    };
+    mkdirAndClone(frameworkName);
+    const failed = (commands[frameworkName] ?? [install]).filter(
+        (command) => shell.exec(command).code !== 0,
+    );
+    cleaner(keepCi);
+    return failed;
+}
+
 /** Folder a template is cloned into; spaces ("Spring Boot") would split the shell command. */
 export function projectDir(frameworkName: string): string {
     return `${frameworkName.replace(/\s+/g, "-")}_project`;
@@ -66,9 +86,9 @@ export function mkdirAndClone(
     console.log(chalk.green("🚀 Installing dependencies"));
 }
 
-export function cleaner() {
+export function cleaner(keepCi = false) {
     shell.rm("-rf", ".git");
-    shell.rm("-rf", ".github");
+    if (!keepCi) shell.rm("-rf", ".github");
     shell.cd(`..`);
 }
 
