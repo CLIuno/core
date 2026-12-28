@@ -7,6 +7,7 @@ import { banner, runScaffold } from "./commands/scaffold";
 import { runScaffoldFlags, SCAFFOLD_USAGE } from "./commands/scaffold-flags";
 import { runMake, MAKE_USAGE } from "./commands/make";
 import { runSkills, SKILLS_USAGE } from "./commands/skills";
+import { runInstall, INSTALL_USAGE } from "./commands/install";
 import { version } from "../package.json";
 
 const HELP = `
@@ -18,11 +19,13 @@ Commands:
   make:<kind> <Name>          generate a resource, controller, model, … in the current project
   skills status|install       check / install the CLIuno Claude skills (.claude/skills/)
 
+  install [tool…]             install missing prerequisites (docker, php, rust, …)
+
 Options:
   --help, -h       Show this help message
   --version, -v    Show the current version
   --doctor         Run system diagnostics
-${SCAFFOLD_USAGE}${MAKE_USAGE}${SKILLS_USAGE}`;
+${SCAFFOLD_USAGE}${MAKE_USAGE}${SKILLS_USAGE}${INSTALL_USAGE}`;
 
 const parsed = parseArgv(process.argv.slice(2));
 
@@ -44,6 +47,9 @@ switch (parsed.command) {
         break;
     case "skills":
         process.exit(await runSkills(parsed));
+        break;
+    case "install":
+        process.exit(await runInstall(parsed));
         break;
     default:
         banner(version);
