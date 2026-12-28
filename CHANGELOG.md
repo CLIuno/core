@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.1
+
+### Patch Changes
+
+- d776638: Generate `package:material_ui` imports in Flutter projects that use it, because Flutter 3.47 deprecated `package:flutter/material.dart`.
+
 ## 2.3.0
 
 ### Minor Changes
