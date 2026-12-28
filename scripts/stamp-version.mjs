@@ -38,7 +38,8 @@ const current = JSON.parse(pluginText).version;
 if (!current) throw new Error(`${pluginFile}: missing version`);
 if (current !== version) {
     // Replace only the value: re-serialising would expand the arrays and fail `fmt:check`.
-    const next = pluginText.replace(/("version":\s*)"[^"]*"/, (_, key) => `${key}"${version}"`);
+    const next = pluginText.replace(/("version"\s*:\s*)"[^"]*"/, (_, key) => `${key}"${version}"`);
+    if (JSON.parse(next).version !== version) throw new Error(`${pluginFile}: version not updated`);
     fs.writeFileSync(pluginFile, next);
     console.log(`stamped plugin.json → ${version}`);
 }
