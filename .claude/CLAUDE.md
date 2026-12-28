@@ -24,6 +24,8 @@ pnpm release         # build + changeset publish
 - `src/cli/argv.ts` — tiny argv parser (`make:<kind> <Name> --fields … --dry-run --force`).
 - `src/commands/scaffold.ts` — the interactive menus (unchanged behaviour); `make.ts`,
   `skills.ts` — the new commands.
+- `src/commands/scaffold-flags.ts` — the same scaffolding without prompts (`-f vue -b laravel`);
+  its id maps must cover every template in `src/utils/links.ts`.
 - `src/generators/` — `names.ts` (casing + plural), `fields.ts` (`a:string,b:int?` DSL),
   `detect.ts` (manifest probes → `StackId`), `types.ts` (`Generator`/`Command`/`Patch`),
   `engine.ts` (native-vs-stub decision, write/patch with `--force`/`--dry-run`,

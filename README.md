@@ -46,6 +46,10 @@ pnpm add -g cliuno
 # interactive scaffolder: pick a backend, a frontend / mobile app, a package manager
 $ cliuno
 
+# same thing without prompts, for scripts and AI agents (cliuno --help lists every id)
+$ cliuno -f vue -b laravel -d sqlite
+$ cliuno --backend express --package-manager pnpm --no-ci
+
 # health check for every supported stack
 $ cliuno --doctor
 ```

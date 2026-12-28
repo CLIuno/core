@@ -42,7 +42,14 @@ Interactive (the user picks from menus — design pattern, framework, package ma
 npx cliuno
 ```
 
-Direct (you know the stack; `<Stack>` is the template name):
+Without prompts (use this one from an agent; `npx cliuno --help` lists every id):
+
+```bash
+npx cliuno -f vue -b laravel          # → Laravel_project/ and VueJs_project/
+npx cliuno -b express -p pnpm --no-ci # one half only, without the template's .github
+```
+
+By hand (you know the stack; `<Stack>` is the template name):
 
 ```bash
 git clone https://github.com/CLIuno/CLIuno-<Stack>-template.git <app-name>
