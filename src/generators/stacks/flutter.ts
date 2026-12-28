@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import type { Ctx, FileSpec, Generator, Patch } from "../types";
 import type { Field, FieldType } from "../fields";
 import { labelField } from "../fields";
@@ -12,6 +14,16 @@ const DART: Record<FieldType, string> = {
     date: "String",
     json: "Map<String, dynamic>",
 };
+
+/** Flutter 3.47 moved Material to `material_ui`; projects without that package keep the old import. */
+function materialImport(ctx: Ctx): string {
+    const pubspec = path.join(ctx.cwd, "pubspec.yaml");
+    const moved =
+        fs.existsSync(pubspec) && /^  material_ui:/m.test(fs.readFileSync(pubspec, "utf8"));
+    return moved
+        ? "import 'package:material_ui/material_ui.dart';"
+        : "import 'package:flutter/material.dart';";
+}
 
 function dartType(f: Field): string {
     return `${DART[f.type]}${f.nullable ? "?" : ""}`;
@@ -181,7 +193,7 @@ function listScreen(ctx: Ctx): FileSpec {
     const subtitle = others.map((f) => `Text('${title(f)}: ${dartDisplay(f)}'),`);
     return {
         path: `lib/screens/${names.plural.snake}_screen.dart`,
-        content: `${needsConvert(fields) ? "import 'dart:convert';\n\n" : ""}import 'package:flutter/material.dart';
+        content: `${needsConvert(fields) ? "import 'dart:convert';\n\n" : ""}${materialImport(ctx)}
 
 import '../apis/http.dart';
 import '../apis/${names.snake}_api.dart';
@@ -343,7 +355,7 @@ function detailScreen(ctx: Ctx): FileSpec {
     ]);
     return {
         path: `lib/screens/${names.snake}_detail_screen.dart`,
-        content: `${needsConvert(fields) ? "import 'dart:convert';\n\n" : ""}import 'package:flutter/material.dart';
+        content: `${needsConvert(fields) ? "import 'dart:convert';\n\n" : ""}${materialImport(ctx)}
 
 import '../apis/http.dart';
 import '../apis/${names.snake}_api.dart';
@@ -493,7 +505,7 @@ function component(ctx: Ctx): FileSpec {
     const { names } = ctx;
     return {
         path: `lib/widgets/${names.snake}.dart`,
-        content: `import 'package:flutter/material.dart';
+        content: `${materialImport(ctx)}
 
 /// ${names.title} — reusable widget stub, edit freely.
 class ${names.pascal} extends StatelessWidget {
